@@ -1,0 +1,123 @@
+# =========================
+#  GATEWAY CONFIGURACIÓN BASE
+# =========================
+server:
+  port: 8443
+
+spring:
+  application:
+    name: gateway
+  cloud:
+    gateway:
+      routes:
+        # ======================
+        # MS-NOTIFICATION
+        # ======================
+        - id: ms-notification
+          uri: lb://MS-NOTIFICATION
+          predicates:
+            - Path=/ms-notification/**
+          filters:
+            - StripPrefix=1
+
+        # (genérico) Swagger UI y assets de notification
+        - id: ms-notification-swagger-static
+          uri: lb://MS-NOTIFICATION
+          predicates:
+            - Path=/openapi/swagger-ui/**
+
+        # OpenAPI JSON directo (sin prefijo)
+        - id: ms-notification-openapi-docs-direct
+          uri: lb://MS-NOTIFICATION
+          predicates:
+            - Path=/openapi/v3/api-docs/**
+
+        # OpenAPI JSON con prefijo /openapi/ms-notification/...
+        - id: ms-notification-openapi-docs-prefixed
+          uri: lb://MS-NOTIFICATION
+          predicates:
+            - Path=/openapi/ms-notification/v3/api-docs/**
+          filters:
+            - RewritePath=/openapi/ms-notification/v3/api-docs(?<segment>/?.*), /openapi/v3/api-docs${segment}
+
+        # Swagger UI con prefijo /openapi/ms-notification/swagger-ui/**
+        - id: ms-notification-swagger-static-prefixed
+          uri: lb://MS-NOTIFICATION
+          predicates:
+            - Path=/openapi/ms-notification/swagger-ui/**
+          filters:
+            - RewritePath=/openapi/ms-notification/swagger-ui/(?<segment>.*), /openapi/swagger-ui/${segment}
+
+        # ======================
+        # MS-REGISTRATION (nuevo)
+        # ======================
+        - id: ms-registration
+          uri: lb://MS-REGISTRATION
+          predicates:
+            - Path=/ms-registration/**
+          filters:
+            - StripPrefix=1
+
+        # Swagger UI con prefijo /openapi/ms-registration/swagger-ui/**
+        - id: ms-registration-swagger-static-prefixed
+          uri: lb://MS-REGISTRATION
+          predicates:
+            - Path=/openapi/ms-registration/swagger-ui/**
+          filters:
+            - RewritePath=/openapi/ms-registration/swagger-ui/(?<segment>.*), /openapi/swagger-ui/${segment}
+
+        # OpenAPI JSON con prefijo /openapi/ms-registration/...
+        - id: ms-registration-openapi-docs-prefixed
+          uri: lb://MS-REGISTRATION
+          predicates:
+            - Path=/openapi/ms-registration/v3/api-docs/**
+          filters:
+            - RewritePath=/openapi/ms-registration/v3/api-docs(?<segment>/?.*), /openapi/v3/api-docs${segment}
+
+app:
+  eureka-server: eureka-server   # Valor por defecto (en local)
+
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: http://${app.eureka-server}:8761/eureka/
+    initialInstanceInfoReplicationIntervalSeconds: 5
+    registryFetchIntervalSeconds: 5
+  instance:
+    leaseRenewalIntervalInSeconds: 5
+    leaseExpirationDurationInSeconds: 5
+    prefer-ip-address: false
+
+management:
+  endpoint:
+    gateway:
+      enabled: true
+    health:
+      show-details: "ALWAYS"
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+
+logging:
+  level:
+    root: INFO
+    org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator: INFO
+    org.springframework.cloud.gateway: TRACE
+
+# =========================
+#  PERFIL DOCKER
+# =========================
+---
+spring:
+  config:
+    activate:
+      on-profile: docker
+
+app:
+  eureka-server: eureka-server   # <- Nombre del contenedor Eureka en Docker
+
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: http://${app.eureka-server}:8761/eureka/

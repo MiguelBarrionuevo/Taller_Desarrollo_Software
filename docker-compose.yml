@@ -1,0 +1,151 @@
+version: "3.9"
+
+services:
+  # ===================== EUREKA SERVER =====================
+  eureka-server:
+    build:
+      context: ./eureka-server
+      dockerfile: Dockerfile
+    image: eureka-server:0.0.1-SNAPSHOT
+    ports:
+      - "8761:8761"
+    restart: unless-stopped
+
+    # ===================== GETAWAY =====================
+
+  gateway:
+    build:
+      context: ./gateway
+      dockerfile: Dockerfile
+    image: gateway:latest
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      # === SSL (ajusta al nombre real de tu .p12) ===
+      - SERVER_SSL_KEY_STORE=file:/keystore/edge-test.p12
+      - SERVER_SSL_KEY_STORE_PASSWORD=password
+      # === Resource Server (Keycloak) ===
+      # OJO: usar underscores, no guiones
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=http://keycloak.ucb.edu.bo:8081/realms/DemoUCB
+    extra_hosts:
+      # Para que el contenedor resuelva keycloak.ucb.edu.bo al host
+      - "keycloak.ucb.edu.bo:host-gateway"
+    volumes:
+      # Monta la carpeta con el .p12 dentro
+      - $PWD/keystore:/keystore
+    # Expón el puerto HTTPS del gateway
+    ports:
+      - "8443:8443"
+    depends_on:
+      eureka-server:
+        condition: service_started
+    restart: unless-stopped
+
+  # ===================== MS-NOTIFICATION =====================
+  notification:
+    build:
+      context: ./ms-notification
+      dockerfile: Dockerfile
+    image: ms-notification:0.0.2-SNAPSHOT
+    ports:
+      - "7002:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - SPRING_DATA_MONGODB_URI=mongodb://mongodb:27017/notifications
+      # === JWT: issuer EXACTO del token ===
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=http://keycloak.ucb.edu.bo:8081/realms/DemoUCB
+      # (Opcional, más directo) JWKS:
+      # - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=http://keycloak.ucb.edu.bo:8081/realms/DemoUCB/protocol/openid-connect/certs
+      # === Client ID cuyo resource_access.*.roles leerá el micro ===
+      - SECURITY_CLIENT_ID=notificationApi
+    extra_hosts:
+      # Para que el contenedor alcance Keycloak en tu host
+      - "keycloak.ucb.edu.bo:host-gateway"
+    depends_on:
+      eureka-server:
+        condition: service_started
+      mongodb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ===================== MS-REGISTRATION =====================
+  registration:
+    build:
+      context: ./ms-registration
+      dockerfile: Dockerfile
+    image: ms-registration:0.0.2-SNAPSHOT
+    ports:
+      - "7003:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - SPRING_DATA_MONGODB_URI=mongodb://mongodb:27017/registrations
+      # === JWT: issuer EXACTO del token ===
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=http://keycloak.ucb.edu.bo:8081/realms/DemoUCB
+      # (Opcional) JWKS directo:
+      # - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=http://keycloak.ucb.edu.bo:8081/realms/DemoUCB/protocol/openid-connect/certs
+      # === Client ID cuyo resource_access.*.roles leerá el micro ===
+      - SECURITY_CLIENT_ID=registrationApi
+    extra_hosts:
+      - "keycloak.ucb.edu.bo:host-gateway"
+    depends_on:
+      eureka-server:
+        condition: service_started
+      mongodb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ===================== MONGODB =====================
+  mongodb:
+    image: mongo:8
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+      - mongo-config:/data/configdb
+    command: mongod
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 2s
+      retries: 60
+    restart: unless-stopped
+
+  # ===================== RABBITMQ =====================
+  rabbitmq:
+    image: rabbitmq:3.11.8-management
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+      - rabbitmq-logs:/var/log/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmqctl", "status"]
+      interval: 5s
+      timeout: 2s
+      retries: 60
+    restart: unless-stopped
+
+# ===================== VOLUMENES =====================
+volumes:
+  mongo-data:
+  mongo-config:
+  rabbitmq-data:
+  rabbitmq-logs:

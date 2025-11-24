@@ -1,0 +1,55 @@
+springdoc:
+  # UI accesible DENTRO del micro en:
+  #   /openapi/swagger-ui.html  (redirige a /openapi/swagger-ui/index.html)
+  swagger-ui:
+    path: /openapi/swagger-ui.html
+  # JSON de OpenAPI:
+  api-docs:
+    path: /openapi/v3/api-docs
+  # (Opcional) delimita el escaneo a tu paquete de controllers
+  packagesToScan: bo.edu.ucb.microservices.core.registration.ms_registration.controller
+  # Expone todo
+  pathsToMatch: /**
+
+api:
+  common:
+    version: 1.0.0
+    title: API Registration
+    description: Servicio de registro de clientes y bibliotecarios
+    termsOfService: https://www.miempresa.com/terminos
+    license: Licencia MIT
+    licenseUrl: https://opensource.org/licenses/MIT
+    externalDocDesc: Documentación en Wiki
+    externalDocUrl: https://www.miempresa.com/wiki
+    contact:
+      name: Soporte Mi Empresa
+      url: https://www.miempresa.com/contacto
+      email: soporte@miempresa.com
+
+  responseCodes:
+    ok:
+      description: OK
+    badRequest:
+      description: Bad Request, Formato inválido de la solicitud. Ver mensaje de respuesta para más información.
+    notFound:
+      description: Not found, el id especificado no existe.
+    unprocessableEntity:
+      description: Unprocessable entity, no se puede procesar los parámetros de entrada. Ver mensaje de respuesta para más información.
+
+  registration:
+    get-registration:
+      description: Retorna la información del registro (cliente/bibliotecario) por ID de negocio.
+      notes: |
+        # Respuesta exitosa
+        Si el ID solicitado es encontrado, se retorna la información del registro.
+
+        # Respuestas con error
+        1. Si no se encuentra, se devuelve **404 - Not Found**.
+      parameters:
+        registrationId: ID del registro a buscar
+    create-registration:
+      description: Crea un nuevo registro usando el ID de negocio y datos proporcionados.
+    update-registration:
+      description: Actualiza un registro existente por ID de negocio.
+    delete-registration:
+      description: Elimina un registro por ID de negocio.

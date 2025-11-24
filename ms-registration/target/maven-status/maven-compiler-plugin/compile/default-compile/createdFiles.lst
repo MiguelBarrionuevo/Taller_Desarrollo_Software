@@ -1,0 +1,11 @@
+bo\edu\ucb\microservices\core\registration\ms_registration\RegistrationServiceApplication.class
+bo\edu\ucb\microservices\core\registration\ms_registration\config\SecurityConfig.class
+bo\edu\ucb\microservices\core\registration\ms_registration\model\Registration.class
+bo\edu\ucb\microservices\core\registration\ms_registration\config\OpenApiConfig.class
+bo\edu\ucb\microservices\core\registration\ms_registration\controller\RegistrationServiceController.class
+bo\edu\ucb\microservices\core\registration\ms_registration\repository\RegistrationRepository.class
+bo\edu\ucb\microservices\core\registration\ms_registration\config\MessageProcessorConfig.class
+bo\edu\ucb\microservices\core\registration\ms_registration\mapper\RegistrationMapperImpl.class
+bo\edu\ucb\microservices\core\registration\ms_registration\services\RegistrationService.class
+bo\edu\ucb\microservices\core\registration\ms_registration\mapper\RegistrationMapper.class
+bo\edu\ucb\microservices\core\registration\ms_registration\config\MessageProcessorConfig$1.class

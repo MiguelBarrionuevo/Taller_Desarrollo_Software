@@ -1,0 +1,5 @@
+bo\edu\ucb\microservices\dto\registration\RegistrationDto$Role.class
+bo\edu\ucb\microservices\dto\registration\RegistrationDto$Status.class
+bo\edu\ucb\microservices\dto\registration\RegistrationDto.class
+bo\edu\ucb\microservices\dto\registration\RegistrationDto$AddressDto.class
+bo\edu\ucb\microservices\dto\registration\RegistrationDto$DocumentType.class
