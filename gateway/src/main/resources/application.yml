@@ -11,6 +11,52 @@ spring:
     gateway:
       routes:
         # ======================
+        # MS-LIBRARY-COMPOSITE (Principal - Orquestador)
+        # ======================
+        - id: ms-library-composite
+          uri: lb://MS-LIBRARY-COMPOSITE
+          predicates:
+            - Path=/api/library/**
+          filters:
+            - StripPrefix=1
+
+        # OpenAPI para library-composite
+        - id: ms-library-composite-openapi-docs
+          uri: lb://MS-LIBRARY-COMPOSITE
+          predicates:
+            - Path=/openapi/library/v3/api-docs/**
+          filters:
+            - RewritePath=/openapi/library/v3/api-docs(?<segment>/?.*), /v3/api-docs${segment}
+
+        # Swagger UI para library-composite
+        - id: ms-library-composite-swagger-ui
+          uri: lb://MS-LIBRARY-COMPOSITE
+          predicates:
+            - Path=/openapi/library/swagger-ui/**
+          filters:
+            - RewritePath=/openapi/library/swagger-ui/(?<segment>.*), /swagger-ui/${segment}
+
+        # ======================
+        # MS-BOOK (Acceso directo opcional)
+        # ======================
+        - id: ms-book
+          uri: lb://MS-BOOK
+          predicates:
+            - Path=/api/book/**
+          filters:
+            - StripPrefix=1
+
+        # ======================
+        # MS-LOAN (Acceso directo opcional)
+        # ======================
+        - id: ms-loan
+          uri: lb://MS-LOAN
+          predicates:
+            - Path=/api/loan/**
+          filters:
+            - StripPrefix=1
+
+        # ======================
         # MS-NOTIFICATION
         # ======================
         - id: ms-notification
@@ -21,7 +67,6 @@ spring:
             - StripPrefix=1
 
         # OpenAPI JSON con prefijo /openapi/ms-notification/...
-
         - id: ms-notification-openapi-docs-prefixed
           uri: lb://MS-NOTIFICATION
           predicates:

@@ -1,0 +1,85 @@
+# ===== Base (local) =====
+server:
+  port: 8084
+  error:
+    include-message: always
+    include-binding-errors: always
+    include-exception: true
+
+app:
+  eureka-server: localhost
+  book-service:
+    host: localhost
+    port: 8082
+  loan-service:
+    host: localhost
+    port: 8083
+  registration-service:
+    host: localhost
+    port: 7003
+  notification-service:
+    host: localhost
+    port: 7002
+
+spring:
+  application:
+    name: ms-library-composite
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI:http://keycloak.ucb.edu.bo:8081/realms/DemoUCB}
+          jwk-set-uri: ${SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI:http://keycloak.ucb.edu.bo:8081/realms/DemoUCB/protocol/openid-connect/certs}
+
+security:
+  client-id: ${SECURITY_CLIENT_ID:libraryApi}
+
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: http://${app.eureka-server}:8761/eureka/
+    initialInstanceInfoReplicationIntervalSeconds: 5
+    registryFetchIntervalSeconds: 5
+  instance:
+    leaseRenewalIntervalInSeconds: 5
+    leaseExpirationDurationInSeconds: 5
+
+logging:
+  level:
+    root: INFO
+    '[com.library]': DEBUG
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+---
+# ===== Docker profile =====
+spring:
+  config:
+    activate:
+      on-profile: docker
+
+server:
+  port: 8080
+
+app:
+  eureka-server: eureka-server
+  book-service:
+    host: ms-book
+    port: 8080
+  loan-service:
+    host: ms-loan
+    port: 8080
+  registration-service:
+    host: registration
+    port: 8080
+  notification-service:
+    host: notification
+    port: 8080

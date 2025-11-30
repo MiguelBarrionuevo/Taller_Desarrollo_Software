@@ -12,6 +12,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.util.logging.Level;
@@ -32,6 +33,19 @@ public class RegistrationService {
         this.serviceUtil = serviceUtil;
         this.repository = repository;
         this.mapper = mapper;
+    }
+
+    /**
+     * Obtiene todos los registros de forma reactiva.
+     */
+    public Flux<RegistrationDto> getAllRegistrations() {
+        LOGGER.info("Obteniendo todos los registros");
+        return repository.findAll()
+                .map(entity -> {
+                    RegistrationDto dto = mapper.entityToDto(entity);
+                    dto.setServiceAddress(serviceUtil.getServiceAddress());
+                    return dto;
+                });
     }
 
     /**

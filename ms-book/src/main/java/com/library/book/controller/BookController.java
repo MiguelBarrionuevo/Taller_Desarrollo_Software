@@ -1,45 +1,78 @@
 package com.library.book.controller;
 
+import com.library.BookDto;
+import com.library.book.service.BookService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
-import com.library.BookDto;
-import exceptions.InvalidInputException;
-import exceptions.NotFoundException;
-import http.ServiceUtil;
-
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
 @RestController
-@RequestMapping("/v1/book")
+@RequestMapping("/v1/books")
+@Tag(name = "Book", description = "REST API para gestión de libros")
 public class BookController {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(BookController.class);
-    private final ServiceUtil serviceUtil;
+    private final BookService bookService;
 
     @Autowired
-    public BookController(ServiceUtil serviceUtil){
-        this.serviceUtil = serviceUtil;
+    public BookController(BookService bookService) {
+        this.bookService = bookService;
     }
 
+    @Operation(summary = "Crea un nuevo libro")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "201", description = "Libro creado"),
+            @ApiResponse(responseCode = "400", description = "Datos inválidos")
+    })
+    @PostMapping(consumes = "application/json", produces = "application/json")
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasAuthority('ROLE_BOOK_WRITE')")
+    public Mono<BookDto> createBook(@Valid @RequestBody BookDto dto) {
+        LOGGER.info("POST /v1/books, creando libro con ID: {}", dto.getBookId());
+        return bookService.createBook(dto);
+    }
+
+    @Operation(summary = "Obtiene un libro por su ID")
     @GetMapping(value = "/{bookId}", produces = "application/json")
-    public BookDto getBook (@PathVariable("bookId") int bookId){
-        LOGGER.info("Obteniendo libro por el id: {}", bookId);
+    @PreAuthorize("hasAuthority('ROLE_BOOK_READ')")
+    public Mono<BookDto> getBook(@PathVariable int bookId) {
+        LOGGER.info("GET /v1/books/{}", bookId);
+        return bookService.getBook(bookId);
+    }
 
-        if(bookId < 1){
-            LOGGER.info("Se ingreso a menores a 1");
-            throw new InvalidInputException("Id de producto invalido: "+ bookId);
-        }
+    @Operation(summary = "Obtiene todos los libros")
+    @GetMapping(produces = "application/json")
+    @PreAuthorize("hasAuthority('ROLE_BOOK_READ')")
+    public Flux<BookDto> getAllBooks() {
+        LOGGER.info("GET /v1/books - obteniendo todos los libros");
+        return bookService.getAllBooks();
+    }
 
-        if(bookId == 15){
-            LOGGER.info("Se ingreso a iguales a 15");
-            throw new NotFoundException("No se encontro producto con id: "+ bookId);
-        }
-        LOGGER.info("No ingreso a ninguno de los casos");
-        return new BookDto(bookId, "El libro misterioso", "978-1-492-00824-9", "Autor ABC", "Fantasia");
+    @Operation(summary = "Actualiza un libro existente")
+    @PutMapping(value = "/{bookId}", consumes = "application/json", produces = "application/json")
+    @PreAuthorize("hasAuthority('ROLE_BOOK_WRITE')")
+    public Mono<BookDto> updateBook(@PathVariable int bookId, @Valid @RequestBody BookDto dto) {
+        LOGGER.info("PUT /v1/book/{}", bookId);
+        return bookService.updateBook(bookId, dto);
+    }
+
+    @Operation(summary = "Elimina un libro")
+    @DeleteMapping(value = "/{bookId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasAuthority('ROLE_BOOK_WRITE')")
+    public Mono<Void> deleteBook(@PathVariable int bookId) {
+        LOGGER.info("DELETE /v1/book/{}", bookId);
+        return bookService.deleteBook(bookId);
     }
 }
+

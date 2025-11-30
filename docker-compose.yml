@@ -100,6 +100,83 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  # ===================== MS-BOOK =====================
+  ms-book:
+    build:
+      context: ./ms-book
+      dockerfile: Dockerfile
+    image: ms-book:0.0.1-SNAPSHOT
+    ports:
+      - "7004:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - SERVER_PORT=8080
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - SPRING_DATA_MONGODB_URI=mongodb://mongodb:27017/book-db
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=http://keycloak.ucb.edu.bo:8081/realms/DemoUCB
+      - SECURITY_CLIENT_ID=bookApi
+    extra_hosts:
+      - "keycloak.ucb.edu.bo:host-gateway"
+    depends_on:
+      eureka-server:
+        condition: service_started
+      mongodb:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ===================== MS-LOAN =====================
+  ms-loan:
+    build:
+      context: ./ms-loan
+      dockerfile: Dockerfile
+    image: ms-loan:0.0.1-SNAPSHOT
+    ports:
+      - "7005:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - SERVER_PORT=8080
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - SPRING_DATA_MONGODB_URI=mongodb://mongodb:27017/loan-db
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=http://keycloak.ucb.edu.bo:8081/realms/DemoUCB
+      - SECURITY_CLIENT_ID=loanApi
+    extra_hosts:
+      - "keycloak.ucb.edu.bo:host-gateway"
+    depends_on:
+      eureka-server:
+        condition: service_started
+      mongodb:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ===================== MS-LIBRARY-COMPOSITE =====================
+  library-composite:
+    build:
+      context: ./ms-library-composite
+      dockerfile: Dockerfile
+    image: ms-library-composite:0.0.1-SNAPSHOT
+    ports:
+      - "7006:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - SERVER_PORT=8080
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=http://keycloak.ucb.edu.bo:8081/realms/DemoUCB
+      - SECURITY_CLIENT_ID=libraryApi
+    extra_hosts:
+      - "keycloak.ucb.edu.bo:host-gateway"
+    depends_on:
+      eureka-server:
+        condition: service_started
+      ms-book:
+        condition: service_started
+      ms-loan:
+        condition: service_started
+      notification:
+        condition: service_started
+      registration:
+        condition: service_started
+    restart: unless-stopped
+
   # ===================== MONGODB =====================
   mongodb:
     image: mongo:8

@@ -1,0 +1,993 @@
+{
+	"info": {
+		"name": "Library Microservices",
+		"description": "Colección completa para probar los microservicios de la biblioteca",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{access_token}}",
+				"type": "string"
+			}
+		]
+	},
+	"item": [
+		{
+			"name": "0. Authentication",
+			"item": [
+				{
+					"name": "Get Token from Keycloak",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.environment.set(\"access_token\", jsonData.access_token);",
+									"    pm.environment.set(\"refresh_token\", jsonData.refresh_token);",
+									"    console.log(\"Token guardado: \" + jsonData.access_token.substring(0, 50) + \"...\");",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/x-www-form-urlencoded"
+							}
+						],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "client_id",
+									"value": "{{client_id}}",
+									"type": "text"
+								},
+								{
+									"key": "grant_type",
+									"value": "password",
+									"type": "text"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "text"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{keycloak_url}}/realms/{{realm}}/protocol/openid-connect/token",
+							"host": [
+								"{{keycloak_url}}"
+							],
+							"path": [
+								"realms",
+								"{{realm}}",
+								"protocol",
+								"openid-connect",
+								"token"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "1. Books Service",
+			"item": [
+				{
+					"name": "Get All Books",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/v1/books",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"v1",
+								"books"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Book by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/v1/books/1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"v1",
+								"books",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Book",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"bookId\": 1,\n  \"title\": \"Cien años de soledad\",\n  \"author\": \"Gabriel García Márquez\",\n  \"isbn\": \"978-3-16-148410-0\",\n  \"genre\": \"Realismo mágico\",\n  \"status\": \"AVAILABLE\",\n  \"availableCopies\": 5\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/v1/books",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"v1",
+								"books"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Book",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"bookId\": 1,\n  \"title\": \"Cien años de soledad - Edición especial\",\n  \"author\": \"Gabriel García Márquez\",\n  \"isbn\": \"978-3-16-148410-0\",\n  \"genre\": \"Realismo mágico\",\n  \"status\": \"AVAILABLE\",\n  \"availableCopies\": 3\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/v1/books/1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"v1",
+								"books",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Book",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/v1/books/1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"v1",
+								"books",
+								"1"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "2. Loans Service",
+			"item": [
+				{
+					"name": "Get All Loans",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url_loan}}/v1/loans",
+							"host": [
+								"{{base_url_loan}}"
+							],
+							"path": [
+								"v1",
+								"loans"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Loan by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url_loan}}/v1/loans/1",
+							"host": [
+								"{{base_url_loan}}"
+							],
+							"path": [
+								"v1",
+								"loans",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Loans by Book ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url_loan}}/v1/loans/book/1",
+							"host": [
+								"{{base_url_loan}}"
+							],
+							"path": [
+								"v1",
+								"loans",
+								"book",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Loans by User ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url_loan}}/v1/loans/user/101",
+							"host": [
+								"{{base_url_loan}}"
+							],
+							"path": [
+								"v1",
+								"loans",
+								"user",
+								"101"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Loan",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"loanId\": 1,\n  \"bookId\": 1,\n  \"userId\": 101,\n  \"loanDate\": \"2025-11-30\",\n  \"dueDate\": \"2025-12-14\",\n  \"status\": \"ACTIVE\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url_loan}}/v1/loans",
+							"host": [
+								"{{base_url_loan}}"
+							],
+							"path": [
+								"v1",
+								"loans"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Loan",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"loanId\": 1,\n  \"bookId\": 1,\n  \"userId\": 101,\n  \"loanDate\": \"2025-11-30\",\n  \"dueDate\": \"2025-12-14\",\n  \"status\": \"ACTIVE\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url_loan}}/v1/loans/1",
+							"host": [
+								"{{base_url_loan}}"
+							],
+							"path": [
+								"v1",
+								"loans",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Mark Loan as Returned",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"url": {
+							"raw": "{{base_url_loan}}/v1/loans/1/return",
+							"host": [
+								"{{base_url_loan}}"
+							],
+							"path": [
+								"v1",
+								"loans",
+								"1",
+								"return"
+							]
+						},
+						"description": "Marca un préstamo como devuelto usando endpoint especializado"
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Loan",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url_loan}}/v1/loans/1",
+							"host": [
+								"{{base_url_loan}}"
+							],
+							"path": [
+								"v1",
+								"loans",
+								"1"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "3. Library Composite",
+			"item": [
+				{
+					"name": "Get Book with Loans (Composite)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url_composite}}/v1/library/book/1",
+							"host": [
+								"{{base_url_composite}}"
+							],
+							"path": [
+								"v1",
+								"library",
+								"book",
+								"1"
+							]
+						},
+						"description": "Obtiene información completa de un libro con sus préstamos"
+					},
+					"response": []
+				},
+				{
+					"name": "Get User Library Info (Composite)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url_composite}}/v1/library/user/101",
+							"host": [
+								"{{base_url_composite}}"
+							],
+							"path": [
+								"v1",
+								"library",
+								"user",
+								"101"
+							]
+						},
+						"description": "Obtiene información de préstamos de un usuario"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Book by ID (via Composite)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url_composite}}/v1/library/books/1",
+							"host": [
+								"{{base_url_composite}}"
+							],
+							"path": [
+								"v1",
+								"library",
+								"books",
+								"1"
+							]
+						},
+						"description": "Obtiene un libro delegando a ms-book"
+					},
+					"response": []
+				},
+				{
+					"name": "Get All Books (via Composite)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url_composite}}/v1/library/books",
+							"host": [
+								"{{base_url_composite}}"
+							],
+							"path": [
+								"v1",
+								"library",
+								"books"
+							]
+						},
+						"description": "Obtiene todos los libros delegando a ms-book"
+					},
+					"response": []
+				},
+				{
+					"name": "Create Loan (via Composite)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"loanId\": 2,\n  \"bookId\": 1,\n  \"userId\": 102,\n  \"loanDate\": \"2025-11-30\",\n  \"dueDate\": \"2025-12-20\",\n  \"status\": \"ACTIVE\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url_composite}}/v1/library/loans",
+							"host": [
+								"{{base_url_composite}}"
+							],
+							"path": [
+								"v1",
+								"library",
+								"loans"
+							]
+						},
+						"description": "Crea un préstamo delegando a ms-loan"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Loans by Book ID (via Composite)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url_composite}}/v1/library/loans/book/1",
+							"host": [
+								"{{base_url_composite}}"
+							],
+							"path": [
+								"v1",
+								"library",
+								"loans",
+								"book",
+								"1"
+							]
+						},
+						"description": "Obtiene préstamos por ID de libro delegando a ms-loan"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Loans by User ID (via Composite)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url_composite}}/v1/library/loans/user/101",
+							"host": [
+								"{{base_url_composite}}"
+							],
+							"path": [
+								"v1",
+								"library",
+								"loans",
+								"user",
+								"101"
+							]
+						},
+						"description": "Obtiene préstamos por ID de usuario delegando a ms-loan"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "4. Notification Service",
+			"item": [
+				{
+					"name": "Create Notification",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"notificationId\": 1,\n  \"titulo\": \"Recordatorio de devolución\",\n  \"mensaje\": \"Recuerde devolver el libro antes del 30/08/2025\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url_notification}}/v1/notification",
+							"host": [
+								"{{base_url_notification}}"
+							],
+							"path": [
+								"v1",
+								"notification"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Notification by Business ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url_notification}}/v1/notification/1",
+							"host": [
+								"{{base_url_notification}}"
+							],
+							"path": [
+								"v1",
+								"notification",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Notification by Business ID",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"notificationId\": 1,\n  \"titulo\": \"Recordatorio urgente\",\n  \"mensaje\": \"Su préstamo vence mañana, por favor devuelva el libro\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url_notification}}/v1/notification/1",
+							"host": [
+								"{{base_url_notification}}"
+							],
+							"path": [
+								"v1",
+								"notification",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Notification by Business ID",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url_notification}}/v1/notification/1",
+							"host": [
+								"{{base_url_notification}}"
+							],
+							"path": [
+								"v1",
+								"notification",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Notification by MongoDB ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url_notification}}/v1/notification/db/6724b1a434c3a3795388a10d",
+							"host": [
+								"{{base_url_notification}}"
+							],
+							"path": [
+								"v1",
+								"notification",
+								"db",
+								"6724b1a434c3a3795388a10d"
+							]
+						},
+						"description": "Obtiene una notificación usando el ID de MongoDB (String)"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Notification by MongoDB ID",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"notificationId\": 1,\n  \"titulo\": \"Notificación actualizada\",\n  \"mensaje\": \"Mensaje actualizado usando MongoDB ID\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url_notification}}/v1/notification/db/6724b1a434c3a3795388a10d",
+							"host": [
+								"{{base_url_notification}}"
+							],
+							"path": [
+								"v1",
+								"notification",
+								"db",
+								"6724b1a434c3a3795388a10d"
+							]
+						},
+						"description": "Actualiza una notificación usando el ID de MongoDB"
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Notification by MongoDB ID",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url_notification}}/v1/notification/db/6724b1a434c3a3795388a10d",
+							"host": [
+								"{{base_url_notification}}"
+							],
+							"path": [
+								"v1",
+								"notification",
+								"db",
+								"6724b1a434c3a3795388a10d"
+							]
+						},
+						"description": "Elimina una notificación usando el ID de MongoDB"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "5. Registration Service",
+			"item": [
+				{
+					"name": "Get All Registrations",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url_registration}}/v1/registration",
+							"host": [
+								"{{base_url_registration}}"
+							],
+							"path": [
+								"v1",
+								"registration"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Registration",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"registrationId\": 1,\n  \"firstName\": \"María Fernanda\",\n  \"lastName\": \"Rojas Núñez\",\n  \"role\": \"CLIENT\",\n  \"documentType\": \"CI\",\n  \"documentNumber\": \"8756432\",\n  \"email\": \"maria.rojas@example.com\",\n  \"phone\": \"+591 71234567\",\n  \"status\": \"ACTIVE\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url_registration}}/v1/registration",
+							"host": [
+								"{{base_url_registration}}"
+							],
+							"path": [
+								"v1",
+								"registration"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Registration by Business ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url_registration}}/v1/registration/1",
+							"host": [
+								"{{base_url_registration}}"
+							],
+							"path": [
+								"v1",
+								"registration",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Registration by Business ID",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"registrationId\": 1,\n  \"firstName\": \"María Fernanda\",\n  \"lastName\": \"Rojas Núñez\",\n  \"role\": \"LIBRARIAN\",\n  \"documentType\": \"CI\",\n  \"documentNumber\": \"8756432\",\n  \"email\": \"maria.rojas@example.com\",\n  \"phone\": \"+591 71234567\",\n  \"status\": \"ACTIVE\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url_registration}}/v1/registration/1",
+							"host": [
+								"{{base_url_registration}}"
+							],
+							"path": [
+								"v1",
+								"registration",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Registration by Business ID",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url_registration}}/v1/registration/1",
+							"host": [
+								"{{base_url_registration}}"
+							],
+							"path": [
+								"v1",
+								"registration",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Registration by MongoDB ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url_registration}}/v1/registration/db/6724b1a434c3a3795388a10d",
+							"host": [
+								"{{base_url_registration}}"
+							],
+							"path": [
+								"v1",
+								"registration",
+								"db",
+								"6724b1a434c3a3795388a10d"
+							]
+						},
+						"description": "Obtiene un registro usando el ID de MongoDB (String)"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Registration by MongoDB ID",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"registrationId\": 1,\n  \"firstName\": \"María Fernanda\",\n  \"lastName\": \"Rojas Núñez\",\n  \"role\": \"CLIENT\",\n  \"documentType\": \"PASSPORT\",\n  \"documentNumber\": \"AB123456\",\n  \"email\": \"maria.rojas@example.com\",\n  \"phone\": \"+591 71234567\",\n  \"status\": \"ACTIVE\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url_registration}}/v1/registration/db/6724b1a434c3a3795388a10d",
+							"host": [
+								"{{base_url_registration}}"
+							],
+							"path": [
+								"v1",
+								"registration",
+								"db",
+								"6724b1a434c3a3795388a10d"
+							]
+						},
+						"description": "Actualiza un registro usando el ID de MongoDB"
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Registration by MongoDB ID",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url_registration}}/v1/registration/db/6724b1a434c3a3795388a10d",
+							"host": [
+								"{{base_url_registration}}"
+							],
+							"path": [
+								"v1",
+								"registration",
+								"db",
+								"6724b1a434c3a3795388a10d"
+							]
+						},
+						"description": "Elimina un registro usando el ID de MongoDB"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "6. Health Checks",
+			"item": [
+				{
+					"name": "Books Health",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/actuator/health",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"actuator",
+								"health"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Loans Health",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url_loan}}/actuator/health",
+							"host": [
+								"{{base_url_loan}}"
+							],
+							"path": [
+								"actuator",
+								"health"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Composite Health",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url_composite}}/actuator/health",
+							"host": [
+								"{{base_url_composite}}"
+							],
+							"path": [
+								"actuator",
+								"health"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Eureka Dashboard",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8761",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8761"
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}

@@ -1,11 +1,80 @@
+# ===== Base (local) =====
+server:
+  port: 8082
+  error:
+    include-message: always
+    include-binding-errors: always
+    include-exception: true
+
+app:
+  eureka-server: localhost
+
 spring:
   application:
     name: ms-book
 
-server:
-  port: 8082
+  data:
+    mongodb:
+      uri: ${SPRING_DATA_MONGODB_URI:}
+      host: ${SPRING_DATA_MONGODB_HOST:localhost}
+      port: ${SPRING_DATA_MONGODB_PORT:27017}
+      database: ${SPRING_DATA_MONGODB_DATABASE:book-db}
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI:http://keycloak.ucb.edu.bo:8081/realms/DemoUCB}
+          jwk-set-uri: ${SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI:http://keycloak.ucb.edu.bo:8081/realms/DemoUCB/protocol/openid-connect/certs}
+
+security:
+  client-id: ${SECURITY_CLIENT_ID:bookApi}
+
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: http://${app.eureka-server}:8761/eureka/
+    initialInstanceInfoReplicationIntervalSeconds: 5
+    registryFetchIntervalSeconds: 5
+  instance:
+    leaseRenewalIntervalInSeconds: 5
+    leaseExpirationDurationInSeconds: 5
 
 logging:
   level:
     root: INFO
-    '[com.biblioteca]': DEBUG
+    '[com.library]': DEBUG
+    org:
+      springframework:
+        data:
+          mongodb:
+            core:
+              ReactiveMongoTemplate: DEBUG
+      mongodb:
+        driver: INFO
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+---
+# ===== Docker profile =====
+spring:
+  config:
+    activate:
+      on-profile: docker
+  data:
+    mongodb:
+      host: mongodb
+      port: 27017
+
+server:
+  port: 8080
+
+app:
+  eureka-server: eureka-server
