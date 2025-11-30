@@ -32,6 +32,19 @@ public class RegistrationServiceController {
 
     // --- ENDPOINTS QUE OPERAN CON EL ID DE NEGOCIO (int) ---
 
+    @Operation(summary = "Obtiene todos los registros")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Lista de registros obtenida exitosamente")
+    })
+    @GetMapping(produces = "application/json")
+    @PreAuthorize("hasAuthority('ROLE_REGISTRATION_READ')")
+    public Mono<Iterable<RegistrationDto>> getAllRegistrations() {
+        LOGGER.info("GET /registration - obteniendo todos los registros");
+        return registrationService.getAllRegistrations()
+                .collectList()
+                .map(list -> (Iterable<RegistrationDto>) list);
+    }
+
     @Operation(summary = "Crea un nuevo registro usando su ID de negocio")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "201", description = "Registro creado"),

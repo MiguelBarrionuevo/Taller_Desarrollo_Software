@@ -1,0 +1,7 @@
+com\library\composite\controller\LibraryCompositeController.class
+com\library\composite\config\OpenApiConfig.class
+com\library\composite\MsLibraryCompositeApplication.class
+com\library\composite\service\LibraryCompositeService.class
+com\library\composite\config\SecurityConfig.class
+com\library\composite\integration\LibraryCompositeIntegration.class
+com\library\composite\integration\LibraryCompositeIntegration$1.class

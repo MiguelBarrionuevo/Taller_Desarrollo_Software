@@ -57,6 +57,7 @@ spring:
         jwt:
           # Si no se pasa por variable, usa esta por defecto
           issuer-uri: ${SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI:http://keycloak.ucb.edu.bo:8081/realms/DemoUCB}
+          jwk-set-uri: ${SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI:http://keycloak.ucb.edu.bo:8081/realms/DemoUCB/protocol/openid-connect/certs}
 
 # Propiedad auxiliar para logs o auditoría (opcional)
 security:
@@ -92,6 +93,7 @@ spring:
       resourceserver:
         jwt:
           issuer-uri: ${SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI:http://keycloak.ucb.edu.bo:8081/realms/DemoUCB}
+          jwk-set-uri: ${SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI:http://keycloak.ucb.edu.bo:8081/realms/DemoUCB/protocol/openid-connect/certs}
 server:
   port: 8080
 
